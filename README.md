@@ -30,7 +30,7 @@ No Ubuntu do UserLAnd:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/SEU-USUARIO/cellos.git
+git clone https://github.com/Meyvison05/cellos.git
 cd cellos
 bash instalar.sh
 ```
