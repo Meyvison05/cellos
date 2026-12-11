@@ -901,6 +901,11 @@ def is_installed(i):
     return os.path.exists(os.path.join(app_dir(i), ".instalado"))
 
 
+def boot_time():
+    """Hora em que o celular ligou (o /proc/uptime do UserLAnd é fixo, então usa o relógio do kernel)."""
+    return time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+
+
 def app_pid(i):
     p = PROCS.get(i)
     if p is not None:
@@ -911,6 +916,10 @@ def app_pid(i):
     pid = int(txt)
     try:
         os.kill(pid, 0)
+        # O número pode ter sido reaproveitado por outro programa depois de reiniciar o celular:
+        # todo app é líder da própria sessão, e o arquivo tem que ser posterior ao boot.
+        if os.getsid(pid) != pid or os.path.getmtime(os.path.join(app_dir(i), "pid")) < boot_time() - 30:
+            return None
     except OSError:
         return None
     stat = read_file(f"/proc/{pid}/stat")

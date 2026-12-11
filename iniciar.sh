@@ -4,7 +4,9 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$HOME/.painel"
 PIDF="$HOME/.painel/painel.pid"
 
-if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then
+# Confere se o processo é mesmo o painel: depois de reiniciar o celular, o número pode ser de outro programa
+if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null \
+   && tr '\0' ' ' < "/proc/$(cat "$PIDF")/cmdline" 2>/dev/null | grep -q 'painel\.py'; then
   echo "O painel já está rodando."
   exit 0
 fi
