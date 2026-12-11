@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Painel S22 - um painel estilo CasaOS para o Ubuntu do UserLAnd (sem Docker).
+"""CellOS - um painel estilo CasaOS para o Ubuntu do UserLAnd (sem Docker).
 
 Uso:
   python3 painel.py senha   -> define a senha do painel
@@ -30,7 +30,7 @@ APPS_DIR = os.path.join(BASE, "apps")
 CONFIG_FILE = os.path.join(BASE, "config.json")
 WALLPAPER = os.path.join(BASE, "wallpaper")
 SESSION_DAYS = 7
-VERSION = "3.5"
+VERSION = "3.6"
 
 # ---------------------------------------------------------------- configuração
 
@@ -338,7 +338,7 @@ rodar(){ exec "$R/lib/ld-linux-aarch64.so.1" --library-path "$LP" "$@"; }
 # certificado próprio para HTTPS (o cofre do Vaultwarden só abre em HTTPS)
 CERT = r'''SAN="DNS:localhost,DNS:$(hostname)"
 for ip in $(hostname -I 2>/dev/null); do case "$ip" in *:*) ;; *) SAN="$SAN,IP:$ip";; esac; done
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=Painel S22" -addext "subjectAltName=$SAN" \
+openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=CellOS" -addext "subjectAltName=$SAN" \
   -keyout "$DIR/key.pem" -out "$DIR/cert.pem" 2>/dev/null
 '''
 
@@ -1291,7 +1291,7 @@ UMBREL_REPO = "getumbrel/umbrel-apps"
 UMBREL_CACHE = os.path.join(BASE, "umbrel.json")
 UMBREL_BUNDLED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "umbrel.json")
 UMBREL_STATE = {"loading": False, "erro": None, "feitos": 0, "total": 0}
-# app do Umbrel -> app do Painel S22 que roda sem Docker
+# app do Umbrel -> app do CellOS que roda sem Docker
 UMBREL_MAP = {"syncthing": "syncthing", "navidrome": "navidrome", "memos": "memos", "gitea": "gitea",
               "adguard-home": "adguard", "code-server": "codeserver", "file-browser": "filebrowser",
               "qbittorrent": "qbittorrent", "ntfy": "ntfy", "vikunja": "vikunja"}
@@ -1337,7 +1337,7 @@ def parse_umbrel_yml(text):
 
 def _http_get(url, timeout=30):
     import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": "painel-s22"})
+    req = urllib.request.Request(url, headers={"User-Agent": "cellos"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -1514,7 +1514,7 @@ def get_ui():
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PainelS22"
+    server_version = "CellOS"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
@@ -1793,12 +1793,12 @@ transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
 """
 
 LOGIN_HTML = r"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel S22</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>CellOS</title>
 <style>""" + STYLE + r"""
 body{background:radial-gradient(circle at 15% 15%,#133b44 0%,#0d212b 42%,#0a111a 100%)}
 .box{max-width:340px;margin:18vh auto;text-align:center}.box h1{margin:0 0 4px}.box p{color:var(--muted);margin:0 0 20px}
 .box input{width:100%;margin-bottom:12px}.box button{width:100%}#e{color:#ff8a8a;min-height:1.4em;margin-top:10px}
-</style></head><body><form class="card box" id="f"><h1>📱 Painel S22</h1><p>Digite a senha do painel</p>
+</style></head><body><form class="card box" id="f"><h1>📱 CellOS</h1><p>Digite a senha do painel</p>
 <input type="password" id="s" autofocus placeholder="Senha"><button class="pri">Entrar</button><div id="e"></div></form>
 <script>
 document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='';
@@ -1808,7 +1808,7 @@ if(r.ok)location.reload();else e.textContent=(await r.json()).erro||'Erro';};
 </script></body></html>"""
 
 APP_HTML = r"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel S22</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>CellOS</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>""" + STYLE + r"""
@@ -2048,7 +2048,7 @@ padding:10px 14px;border-radius:18px;background:var(--well);border:1px solid var
 #toast{top:18px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);border-radius:99px;font-size:13px;padding:9px 18px;text-align:center}
 </style></head><body>
 <section id="inicio">
- <div class="dbar"><div class="dbrand"><div class="logo">🪐</div>Painel S22</div>
+ <div class="dbar"><div class="dbrand"><div class="logo">🪐</div>CellOS</div>
   <div class="dstat"><span class="ipline" id="ipline"></span><span class="health" id="health"><i></i>Carregando…</span></div></div>
  <div class="dcenter">
   <div><h1 class="dgreet" id="greet">Olá.</h1>
@@ -2239,7 +2239,7 @@ function desenharAjustes(){$('t-escuro').className=UI.tema!=='claro'?'pri':'';$(
  if(document.activeElement!==$('unome'))$('unome').value=UI.nome||'';
  $('cidadeAtual').textContent=UI.cidade?'Cidade atual: '+UI.cidade.nome:'Nenhuma cidade escolhida.';
  $('lklist').innerHTML=(UI.links||[]).map(l=>`<div class="lk">${esc(l.icone)} <span>${esc(l.nome)} — ${esc(l.url)}</span><button class="dan" data-id="${esc(l.id)}" onclick="delLink(this.dataset.id)">Remover</button></div>`).join('');
- if(ultimo)$('versao').textContent='Painel S22 versão '+ultimo.sistema.versao}
+ if(ultimo)$('versao').textContent='CellOS versão '+ultimo.sistema.versao}
 $('wp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{await api('/api/wallpaper',{method:'POST',body:f});
  await salvarUI({fundo:'imagem'});UI.wpv=Date.now();aplicarUI()}catch(e){toast(e.message)}ev.target.value=''};
 async function buscarCidade(){const n=$('cbusca').value.trim();if(!n)return;
@@ -2345,8 +2345,8 @@ function desenharDev(){const d=ultimo;if(!d)return;const s=d.sistema,ips=s.ips||
  const logos=inst.filter(a=>a.web).slice(0,6).map(a=>`<i>${a.logo?`<img src="${LOGOS}${a.logo}" alt="">`:''}</i>`).join('');
  const h=`<div class="prev" style="background-image:${esc(document.body.style.backgroundImage)}"><b>${esc($('greet').textContent)}</b>
   <div class="r" style="grid-template-columns:repeat(3,1fr)"><i></i><i></i><i></i></div><div class="r a" style="grid-template-columns:repeat(6,1fr)">${logos}</div><div class="dk"></div></div>
-  <h2 style="margin:4px 0 0;font-size:20px">Painel S22${UI.nome?` <span style="color:var(--muted);font-weight:400">de ${esc(UI.nome)}</span>`:''}</h2>
-  <div class="spec"><div><span>Rodando</span><b>Painel S22 ${esc(s.versao)}</b></div><div><span>Sistema</span><b>${esc(s.os)}</b></div>
+  <h2 style="margin:4px 0 0;font-size:20px">CellOS${UI.nome?` <span style="color:var(--muted);font-weight:400">de ${esc(UI.nome)}</span>`:''}</h2>
+  <div class="spec"><div><span>Rodando</span><b>CellOS ${esc(s.versao)}</b></div><div><span>Sistema</span><b>${esc(s.os)}</b></div>
   <div><span>Aparelho</span><b>Galaxy S22 · ${esc(s.arch)}</b></div><div><span>IP local</span><b>${esc(ips.lan||'—')}</b></div>
   <div><span>Tailscale</span><b>${esc(ips.tailscale||'desligado')}</b></div><div><span>Ligado há</span><b>${dur(s.uptime)}</b></div>
   <div><span>Apps</span><b>${run} de ${inst.length} rodando</b></div></div>
@@ -2606,7 +2606,7 @@ def main():
 
     srv = Server(("0.0.0.0", port), Handler)
     srv.daemon_threads = True
-    print(f"Painel S22 {VERSION} rodando na porta {port}")
+    print(f"CellOS {VERSION} rodando na porta {port}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

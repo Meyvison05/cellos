@@ -1,4 +1,4 @@
-"""Importador de imagens Docker para o Painel S22 (sem Docker).
+"""Importador de imagens Docker para o CellOS (sem Docker).
 
 Baixa uma imagem ARM64 direto do registro (Docker Hub, GHCR, etc.), monta as camadas
 numa pasta (rootfs) e roda o app com proot. Só usa a biblioteca padrão do Python.
@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = {"User-Agent": "painel-s22-importador"}
+UA = {"User-Agent": "cellos-importador"}
 ACCEPT = ", ".join([
     "application/vnd.oci.image.index.v1+json",
     "application/vnd.docker.distribution.manifest.list.v2+json",

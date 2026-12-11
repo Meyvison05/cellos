@@ -1,5 +1,5 @@
 #!/bin/bash
-# Liga o Painel S22 em segundo plano
+# Liga o CellOS em segundo plano
 DIR="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$HOME/.painel"
 PIDF="$HOME/.painel/painel.pid"

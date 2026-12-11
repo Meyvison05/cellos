@@ -1,4 +1,4 @@
-# 🪐 Painel S22
+# 🪐 CellOS
 
 Transforma um celular Android em um servidor caseiro, com um painel web no estilo desktop:
 apps auto-hospedados, arquivos, monitor, terminal e loja, tudo pelo navegador.
@@ -30,8 +30,8 @@ No Ubuntu do UserLAnd:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone https://github.com/SEU-USUARIO/painel-s22.git
-cd painel-s22
+git clone https://github.com/SEU-USUARIO/cellos.git
+cd cellos
 bash instalar.sh
 ```
 

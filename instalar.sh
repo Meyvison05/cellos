@@ -1,5 +1,5 @@
 #!/bin/bash
-# Instala o Painel S22 no Ubuntu do UserLAnd
+# Instala o CellOS no Ubuntu do UserLAnd
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -17,7 +17,7 @@ python3 "$DIR/painel.py" senha
 
 echo "== 3/3 Ligando o início automático =="
 if ! grep -qF "$DIR/iniciar.sh" "$HOME/.bashrc" 2>/dev/null; then
-  echo "bash \"$DIR/iniciar.sh\" >/dev/null 2>&1  # painel-s22" >> "$HOME/.bashrc"
+  echo "bash \"$DIR/iniciar.sh\" >/dev/null 2>&1  # cellos" >> "$HOME/.bashrc"
   echo "O painel vai ligar sozinho sempre que a sessão do UserLAnd abrir."
 fi
 
