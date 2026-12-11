@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Catálogo da loja do Umbrel (o painel baixa sozinho em "Atualizar catálogo")
+umbrel.json
+
+# Nunca enviar dados, senhas ou configurações (ficam em ~/.painel, mas por garantia)
+.painel/
+config.json
+senha.txt
+*.log
+*.pid
+*.db
+*.sqlite
