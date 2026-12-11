@@ -30,7 +30,7 @@ APPS_DIR = os.path.join(BASE, "apps")
 CONFIG_FILE = os.path.join(BASE, "config.json")
 WALLPAPER = os.path.join(BASE, "wallpaper")
 SESSION_DAYS = 7
-VERSION = "3.6"
+VERSION = "3.6.1"
 
 # ---------------------------------------------------------------- configuração
 
@@ -283,7 +283,31 @@ def list_dir(rel):
     rel = (rel or "").strip("/")
     if not rel:
         return [{"name": n, "dir": True, "size": None, "mtime": None} for n in storage_roots()]
-    full = resolve(rel)
+    # No UserLAnd, o Android libera cada pasta do aparelho separadamente: sem a liberação,
+    # a leitura falha ou fica parada esperando. Por isso lê em outra thread, com limite de tempo.
+    out = {}
+
+    def ler():
+        try:
+            out["itens"] = _ler_pasta(resolve(rel))
+        except Exception as e:
+            out["erro"] = e
+
+    t = threading.Thread(target=ler, daemon=True)
+    t.start()
+    t.join(15)
+    if t.is_alive():
+        raise ValueError("O Android não respondeu ao abrir esta pasta. Veja se há um pedido de "
+                         "permissão do UserLAnd na tela do celular.")
+    e = out.get("erro")
+    if isinstance(e, PermissionError) and e.errno:
+        raise ValueError("O Android não deixou o UserLAnd abrir esta pasta. Libere o acesso a ela no celular.")
+    if e:
+        raise e
+    return out["itens"]
+
+
+def _ler_pasta(full):
     items = []
     with os.scandir(full) as it:
         for e in it:
@@ -2465,10 +2489,17 @@ setInterval(()=>{if(logAtual)verLog(logAtual)},3000);
 
 /* ---------- arquivos, galeria e player ---------- */
 function trocarModo(){modo=modo==='lista'?'galeria':'lista';localStorage.modo=modo;desenharArquivos()}
-async function abrir(p){try{itens=await api('/api/files?path='+q(p));cwd=p;
+let abrirN=0;
+async function abrir(p){const n=++abrirN;let erro='',novos=[];
+ const esp=setTimeout(()=>{if(n===abrirN)$('flist').innerHTML='<div class="sub">Abrindo a pasta…</div>'},400);
+ try{novos=await api('/api/files?path='+q(p))}catch(e){erro=e.message}
+ clearTimeout(esp);if(n!==abrirN)return;itens=novos;cwd=p;
  const parts=p?p.split('/'):[];let c='<span data-p="" onclick="abrir(this.dataset.p)">Início</span>';
  parts.forEach((x,i)=>{c+=' / <span data-p="'+esc(parts.slice(0,i+1).join('/'))+'" onclick="abrir(this.dataset.p)">'+esc(x)+'</span>'});
- $('crumbs').innerHTML=c;desenharArquivos()}catch(e){toast(e.message)}}
+ $('crumbs').innerHTML=c;
+ if(erro){midias=[];$('flist').innerHTML='<div style="padding:34px 12px;text-align:center"><div style="font-size:38px">🔒</div><b>Não deu para abrir esta pasta</b>'+
+  '<div class="sub" style="margin:8px auto 16px;max-width:460px">'+esc(erro)+'</div><button class="pri" onclick="abrir(cwd)">Tentar de novo</button> <button onclick="abrir(\'\')">Ver outras pastas</button></div>';return}
+ desenharArquivos()}
 function tipo(n){return IMG.test(n)?'img':VID.test(n)?'vid':AUD.test(n)?'aud':null}
 function desenharArquivos(){const p=cwd,raiz=!p;$('vmode').textContent=modo==='lista'?'🖼️ Galeria':'📋 Lista';
  const full=it=>(p?p+'/':'')+it.name;midias=itens.filter(it=>!it.dir&&tipo(it.name)).map(it=>({p:full(it),n:it.name,t:tipo(it.name)}));
